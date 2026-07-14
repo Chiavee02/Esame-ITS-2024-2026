@@ -8,8 +8,8 @@ datasource db {
 }
 
 enum Role {
-  USER
-  ADMIN
+  DIPENDENTE
+  REFERENTE_ACADEMY
 }
 
 enum GenericStatus {
@@ -18,15 +18,26 @@ enum GenericStatus {
   ARCHIVED
 }
 
+enum AssignmentStatus {
+  ASSIGNED
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   firstName    String
   lastName     String
   email        String   @unique
   passwordHash String
-  role         Role     @default(USER)
+  role         Role     @default(DIPENDENTE)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  createdCourses      Course[]           @relation("CourseCreatedBy")
+  employeeAssignments CourseAssignment[] @relation("EmployeeAssignments")
+  createdAssignments  CourseAssignment[] @relation("AssignedBy")
 
   @@index([role])
   @@index([createdAt])
@@ -42,4 +53,65 @@ model GenericEntity {
 
   @@index([status])
   @@index([createdAt])
+}
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  courses Course[]
+
+  @@index([active])
+  @@index([name])
+}
+
+model Course {
+  id            String   @id @default(uuid()) @db.Uuid
+  title         String
+  description   String
+  categoryId    String   @db.Uuid
+  durationHours Int
+  mandatory     Boolean  @default(false)
+  active        Boolean  @default(true)
+  createdById   String?  @db.Uuid
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  category    Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdBy   User?              @relation("CourseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  assignments CourseAssignment[]
+
+  @@index([categoryId])
+  @@index([active])
+  @@index([mandatory])
+  @@index([createdAt])
+}
+
+model CourseAssignment {
+  id           String           @id @default(uuid()) @db.Uuid
+  courseId     String           @db.Uuid
+  employeeId   String           @db.Uuid
+  assignedById String?          @db.Uuid
+  assignedAt   DateTime         @default(now())
+  dueDate      DateTime
+  status       AssignmentStatus @default(ASSIGNED)
+  completedAt  DateTime?
+  cancelledAt  DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  course     Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  employee   User   @relation("EmployeeAssignments", fields: [employeeId], references: [id], onDelete: Restrict)
+  assignedBy User?  @relation("AssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@index([courseId])
+  @@index([employeeId])
+  @@index([assignedById])
+  @@index([status])
+  @@index([assignedAt])
+  @@index([dueDate])
 }

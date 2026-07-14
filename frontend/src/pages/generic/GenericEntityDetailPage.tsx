@@ -48,7 +48,7 @@ export const GenericEntityDetailPage = () => {
           <ButtonLink to="/records" variant="secondary">
             Torna alla lista
           </ButtonLink>
-          {record && user?.role === "ADMIN" ? (
+          {record && user?.role === "REFERENTE_ACADEMY" ? (
             <ButtonLink to={`/records/${record.id}/edit`}>Modifica</ButtonLink>
           ) : null}
         </div>

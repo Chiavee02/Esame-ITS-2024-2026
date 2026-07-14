@@ -59,7 +59,7 @@ export const GenericEntityListPage = () => {
   const [recordToDelete, setRecordToDelete] = useState<GenericEntity | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const debouncedSearch = useDebounce(search);
-  const isAdmin = user?.role === "ADMIN";
+  const isAdmin = user?.role === "REFERENTE_ACADEMY";
 
   const loadRecords = async () => {
     try {

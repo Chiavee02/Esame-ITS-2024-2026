@@ -1,6 +1,6 @@
-# Frontend
+# Frontend Academy Aziendale
 
-Frontend React TypeScript con Vite, React Router, Axios, Context API, React Hook Form, Zod e CSS tradizionale.
+Frontend React TypeScript per dipendenti e referenti Academy.
 
 ## Setup
 
@@ -20,7 +20,7 @@ npm run dev
 ## Variabili Ambiente
 
 ```env
-VITE_API_URL=http://localhost:3000/api
+VITE_API_URL=http://localhost:5000/api
 ```
 
 Non usare URL backend hardcodati nel codice: cambiare sempre `VITE_API_URL`.
@@ -41,4 +41,16 @@ src/
   utils/
 ```
 
-Le pagine specifiche di una consegna futura vanno aggiunte senza modificare il flusso di autenticazione e routing esistente.
+## Pagine principali
+
+- Landing Academy Aziendale.
+- Login dipendente.
+- Login referente Academy.
+- Dashboard dipendente.
+- I miei corsi, scadenze, completati, dettaglio assegnazione.
+- Dashboard Academy.
+- Catalogo corsi, nuovo/modifica/dettaglio corso.
+- Dipendenti.
+- Assegnazioni, nuova/modifica/dettaglio/annulla.
+- Statistiche.
+- Referenti Academy.

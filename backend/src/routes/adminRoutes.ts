@@ -9,7 +9,7 @@ import { userListQuerySchema } from "../schemas/userSchema";
 
 export const adminRoutes = Router();
 
-adminRoutes.use(authenticate, authorize(Role.ADMIN));
+adminRoutes.use(authenticate, authorize(Role.REFERENTE_ACADEMY));
 
 /**
  * @openapi

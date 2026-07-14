@@ -1,56 +1,31 @@
 export const swaggerSpec = {
   openapi: "3.0.3",
   info: {
-    title: "ITS CRUD Template API",
-    version: "1.0.0",
-    description: "API riutilizzabile per template CRUD con autenticazione JWT e ruoli."
+    title: "Academy Aziendale API",
+    version: "2.0.0",
+    description: "API per gestione corsi formativi interni, assegnazioni e statistiche Academy."
   },
-  servers: [
-    {
-      url: "/",
-      description: "Current server"
-    }
-  ],
+  servers: [{ url: "/", description: "Current server" }],
   tags: [
-    { name: "Health" },
     { name: "Auth" },
-    { name: "Admin" },
-    { name: "Generic CRUD" }
+    { name: "Academy" },
+    { name: "Categories" },
+    { name: "Courses" },
+    { name: "Course Assignments" },
+    { name: "Statistics" }
   ],
   components: {
     securitySchemes: {
-      bearerAuth: {
-        type: "http",
-        scheme: "bearer",
-        bearerFormat: "JWT"
-      }
+      bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" }
     },
     schemas: {
-      ApiResponse: {
-        type: "object",
-        properties: {
-          success: { type: "boolean" },
-          message: { type: "string" },
-          data: { nullable: true },
-          errors: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                field: { type: "string" },
-                message: { type: "string" }
-              }
-            }
-          }
-        }
-      },
       LoginRequest: {
         type: "object",
         required: ["email", "password", "role"],
         properties: {
           email: { type: "string", format: "email" },
           password: { type: "string", format: "password" },
-          role: { type: "string", enum: ["USER", "ADMIN"] }
+          role: { type: "string", enum: ["DIPENDENTE", "REFERENTE_ACADEMY"] }
         }
       },
       RegisterRequest: {
@@ -64,251 +39,87 @@ export const swaggerSpec = {
           confirmPassword: { type: "string", format: "password" }
         }
       },
-      User: {
+      CourseInput: {
         type: "object",
+        required: ["title", "description", "categoryId", "durationHours"],
         properties: {
-          id: { type: "string", format: "uuid" },
-          firstName: { type: "string" },
-          lastName: { type: "string" },
-          email: { type: "string", format: "email" },
-          role: { type: "string", enum: ["USER", "ADMIN"] },
-          createdAt: { type: "string", format: "date-time" },
-          updatedAt: { type: "string", format: "date-time" }
+          title: { type: "string", example: "Sicurezza generale lavoratori" },
+          description: { type: "string" },
+          categoryId: { type: "string", format: "uuid" },
+          durationHours: { type: "integer", minimum: 1 },
+          mandatory: { type: "boolean" },
+          active: { type: "boolean" }
         }
       },
-      GenericEntity: {
+      AssignmentInput: {
         type: "object",
+        required: ["courseId", "employeeId", "dueDate"],
         properties: {
-          id: { type: "string", format: "uuid" },
-          title: { type: "string" },
-          description: { type: "string", nullable: true },
-          status: { type: "string", enum: ["ACTIVE", "INACTIVE", "ARCHIVED"] },
-          createdAt: { type: "string", format: "date-time" },
-          updatedAt: { type: "string", format: "date-time" }
-        }
-      },
-      GenericEntityInput: {
-        type: "object",
-        required: ["title"],
-        properties: {
-          title: { type: "string" },
-          description: { type: "string", nullable: true },
-          status: { type: "string", enum: ["ACTIVE", "INACTIVE", "ARCHIVED"] }
+          courseId: { type: "string", format: "uuid" },
+          employeeId: { type: "string", format: "uuid" },
+          assignedAt: { type: "string", format: "date-time" },
+          dueDate: { type: "string", format: "date-time" }
         }
       }
     }
   },
   paths: {
-    "/api/health": {
-      get: {
-        tags: ["Health"],
-        summary: "Check API status",
-        responses: {
-          "200": { description: "API is running" }
-        }
-      }
-    },
     "/api/auth/register": {
-      post: {
-        tags: ["Auth"],
-        summary: "Register a normal user",
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/RegisterRequest" }
-            }
-          }
-        },
-        responses: {
-          "201": { description: "Registration completed successfully" },
-          "409": { description: "Email is already registered" }
-        }
-      }
+      post: { tags: ["Auth"], summary: "Registra un dipendente", responses: { "201": { description: "Creato" } } }
     },
     "/api/auth/login": {
       post: {
         tags: ["Auth"],
-        summary: "Login as user or administrator",
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/LoginRequest" }
-            }
-          }
-        },
-        responses: {
-          "200": { description: "Login completed successfully" },
-          "401": { description: "Invalid credentials" },
-          "403": { description: "Requested role does not match the account" }
-        }
+        summary: "Login dipendente o referente Academy",
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/LoginRequest" } } } },
+        responses: { "200": { description: "Token JWT generato" }, "403": { description: "Ruolo errato" } }
       }
     },
     "/api/auth/me": {
-      get: {
-        tags: ["Auth"],
-        summary: "Get authenticated user profile",
-        security: [{ bearerAuth: [] }],
-        responses: {
-          "200": { description: "Authenticated user loaded successfully" },
-          "401": { description: "Invalid or missing token" }
-        }
-      }
+      get: { tags: ["Auth"], security: [{ bearerAuth: [] }], summary: "Utente autenticato", responses: { "200": { description: "Profilo" } } }
     },
-    "/api/admin/overview": {
-      get: {
-        tags: ["Admin"],
-        summary: "Get administration counters",
-        security: [{ bearerAuth: [] }],
-        responses: {
-          "200": { description: "Administration overview loaded successfully" },
-          "403": { description: "Admin role is required" }
-        }
-      }
+    "/api/academy/employees": {
+      get: { tags: ["Academy"], security: [{ bearerAuth: [] }], summary: "Elenco dipendenti", responses: { "200": { description: "Dipendenti" } } }
     },
-    "/api/admin/users": {
-      get: {
-        tags: ["Admin"],
-        summary: "List normal users",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
-          { name: "limit", in: "query", schema: { type: "integer", default: 10 } },
-          { name: "search", in: "query", schema: { type: "string" } }
-        ],
-        responses: {
-          "200": { description: "Users loaded successfully" },
-          "403": { description: "Admin role is required" }
-        }
-      }
+    "/api/academy/referents": {
+      get: { tags: ["Academy"], security: [{ bearerAuth: [] }], summary: "Elenco referenti Academy", responses: { "200": { description: "Referenti" } } },
+      post: { tags: ["Academy"], security: [{ bearerAuth: [] }], summary: "Crea referente Academy", requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/RegisterRequest" } } } }, responses: { "201": { description: "Creato" } } }
     },
-    "/api/admin/admins": {
-      get: {
-        tags: ["Admin"],
-        summary: "List administrators",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
-          { name: "limit", in: "query", schema: { type: "integer", default: 10 } },
-          { name: "search", in: "query", schema: { type: "string" } }
-        ],
-        responses: {
-          "200": { description: "Administrators loaded successfully" },
-          "403": { description: "Admin role is required" }
-        }
-      },
-      post: {
-        tags: ["Admin"],
-        summary: "Create a new administrator",
-        security: [{ bearerAuth: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/RegisterRequest" }
-            }
-          }
-        },
-        responses: {
-          "201": { description: "Administrator created successfully" },
-          "403": { description: "Admin role is required" },
-          "409": { description: "Email is already registered" }
-        }
-      }
+    "/api/categories": {
+      get: { tags: ["Categories"], security: [{ bearerAuth: [] }], summary: "Categorie attive", responses: { "200": { description: "Categorie" } } }
     },
-    "/api/generic-entities": {
-      get: {
-        tags: ["Generic CRUD"],
-        summary: "List generic records",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
-          { name: "limit", in: "query", schema: { type: "integer", default: 10 } },
-          { name: "search", in: "query", schema: { type: "string" } },
-          {
-            name: "status",
-            in: "query",
-            schema: { type: "string", enum: ["ACTIVE", "INACTIVE", "ARCHIVED"] }
-          },
-          {
-            name: "sortBy",
-            in: "query",
-            schema: { type: "string", enum: ["title", "status", "createdAt", "updatedAt"] }
-          },
-          { name: "sortOrder", in: "query", schema: { type: "string", enum: ["asc", "desc"] } },
-          { name: "startDate", in: "query", schema: { type: "string", format: "date" } },
-          { name: "endDate", in: "query", schema: { type: "string", format: "date" } }
-        ],
-        responses: {
-          "200": { description: "Generic records loaded successfully" }
-        }
-      },
-      post: {
-        tags: ["Generic CRUD"],
-        summary: "Create a generic record",
-        security: [{ bearerAuth: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/GenericEntityInput" }
-            }
-          }
-        },
-        responses: {
-          "201": { description: "Generic record created successfully" },
-          "403": { description: "Admin role is required" }
-        }
-      }
+    "/api/courses": {
+      get: { tags: ["Courses"], security: [{ bearerAuth: [] }], summary: "Catalogo corsi filtrabile", responses: { "200": { description: "Corsi" } } },
+      post: { tags: ["Courses"], security: [{ bearerAuth: [] }], summary: "Crea corso", requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/CourseInput" } } } }, responses: { "201": { description: "Creato" } } }
     },
-    "/api/generic-entities/{id}": {
-      get: {
-        tags: ["Generic CRUD"],
-        summary: "Get a generic record by id",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
-        ],
-        responses: {
-          "200": { description: "Generic record loaded successfully" },
-          "404": { description: "Generic record was not found" }
-        }
-      },
-      put: {
-        tags: ["Generic CRUD"],
-        summary: "Update a generic record",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
-        ],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/GenericEntityInput" }
-            }
-          }
-        },
-        responses: {
-          "200": { description: "Generic record updated successfully" },
-          "403": { description: "Admin role is required" },
-          "404": { description: "Generic record was not found" }
-        }
-      },
-      delete: {
-        tags: ["Generic CRUD"],
-        summary: "Delete a generic record",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }
-        ],
-        responses: {
-          "200": { description: "Generic record deleted successfully" },
-          "403": { description: "Admin role is required" },
-          "404": { description: "Generic record was not found" }
-        }
-      }
+    "/api/courses/{id}": {
+      get: { tags: ["Courses"], security: [{ bearerAuth: [] }], summary: "Dettaglio corso", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Corso" } } },
+      put: { tags: ["Courses"], security: [{ bearerAuth: [] }], summary: "Modifica corso", responses: { "200": { description: "Aggiornato" } } },
+      delete: { tags: ["Courses"], security: [{ bearerAuth: [] }], summary: "Elimina corso se non assegnato", responses: { "200": { description: "Eliminato" }, "409": { description: "Disattivare se assegnato" } } }
+    },
+    "/api/courses/{id}/activate": {
+      put: { tags: ["Courses"], security: [{ bearerAuth: [] }], summary: "Attiva corso", responses: { "200": { description: "Attivato" } } }
+    },
+    "/api/courses/{id}/deactivate": {
+      put: { tags: ["Courses"], security: [{ bearerAuth: [] }], summary: "Disattiva corso", responses: { "200": { description: "Disattivato" } } }
+    },
+    "/api/course-assignments": {
+      get: { tags: ["Course Assignments"], security: [{ bearerAuth: [] }], summary: "Elenco assegnazioni filtrabile", responses: { "200": { description: "Assegnazioni" } } },
+      post: { tags: ["Course Assignments"], security: [{ bearerAuth: [] }], summary: "Crea assegnazione", requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/AssignmentInput" } } } }, responses: { "201": { description: "Creata" } } }
+    },
+    "/api/course-assignments/{id}": {
+      get: { tags: ["Course Assignments"], security: [{ bearerAuth: [] }], summary: "Dettaglio assegnazione", responses: { "200": { description: "Assegnazione" } } },
+      put: { tags: ["Course Assignments"], security: [{ bearerAuth: [] }], summary: "Modifica assegnazione", responses: { "200": { description: "Aggiornata" } } },
+      delete: { tags: ["Course Assignments"], security: [{ bearerAuth: [] }], summary: "Annullamento logico", responses: { "200": { description: "Annullata" } } }
+    },
+    "/api/course-assignments/{id}/complete": {
+      put: { tags: ["Course Assignments"], security: [{ bearerAuth: [] }], summary: "Completa assegnazione propria", responses: { "200": { description: "Completata" } } }
+    },
+    "/api/course-assignments/{id}/cancel": {
+      put: { tags: ["Course Assignments"], security: [{ bearerAuth: [] }], summary: "Annulla assegnazione", responses: { "200": { description: "Annullata" } } }
+    },
+    "/api/statistics/academy": {
+      get: { tags: ["Statistics"], security: [{ bearerAuth: [] }], summary: "Statistiche per mese e categoria con riepilogo", responses: { "200": { description: "Statistiche" } } }
     }
   }
 } as const;

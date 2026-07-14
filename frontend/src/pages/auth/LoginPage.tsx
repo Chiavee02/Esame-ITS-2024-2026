@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Alert, Button, Card, Input } from "../../components/ui";
+import { Alert, Button, ButtonLink, Card, Input } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
 import { LoginFormValues, loginFormSchema } from "../../schemas/authSchema";
 import { Role } from "../../types/auth";
@@ -18,7 +18,8 @@ type LocationState = {
   };
 };
 
-const getDefaultPath = (role: Role) => (role === "ADMIN" ? "/admin/dashboard" : "/dashboard");
+const getDefaultPath = (role: Role) =>
+  role === "REFERENTE_ACADEMY" ? "/academy/dashboard" : "/dashboard";
 
 export const LoginPage = ({ role }: LoginPageProps) => {
   const { login } = useAuth();
@@ -50,7 +51,14 @@ export const LoginPage = ({ role }: LoginPageProps) => {
 
   return (
     <div className="auth-page">
-      <Card title={role === "ADMIN" ? "Login amministratore" : "Login utente"}>
+      <Card
+        actions={
+          <ButtonLink to="/" variant="secondary">
+            Indietro
+          </ButtonLink>
+        }
+        title={role === "REFERENTE_ACADEMY" ? "Login referente Academy" : "Login dipendente"}
+      >
         <form className="form" onSubmit={onSubmit}>
           {error ? <Alert variant="error" message={error} /> : null}
           <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
@@ -64,7 +72,7 @@ export const LoginPage = ({ role }: LoginPageProps) => {
           <Button type="submit" isLoading={isSubmitting}>
             Accedi
           </Button>
-          {role === "USER" ? (
+          {role === "DIPENDENTE" ? (
             <p className="form__hint">
               Non hai un account? <Link to="/register">Registrati</Link>
             </p>

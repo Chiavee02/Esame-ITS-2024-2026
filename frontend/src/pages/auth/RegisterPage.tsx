@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
-import { Alert, Button, Card, Input } from "../../components/ui";
+import { Alert, Button, ButtonLink, Card, Input } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
 import { RegisterFormValues, registerFormSchema } from "../../schemas/authSchema";
 import { getErrorMessage } from "../../utils/errors";
@@ -38,7 +38,14 @@ export const RegisterPage = () => {
 
   return (
     <div className="auth-page">
-      <Card title="Registrazione utente">
+      <Card
+        actions={
+          <ButtonLink to="/" variant="secondary">
+            Indietro
+          </ButtonLink>
+        }
+        title="Registrazione dipendente"
+      >
         <form className="form" onSubmit={onSubmit}>
           {error ? <Alert variant="error" message={error} /> : null}
           <div className="form__grid">

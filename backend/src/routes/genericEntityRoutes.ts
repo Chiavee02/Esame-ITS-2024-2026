@@ -32,7 +32,7 @@ genericEntityRoutes.get(
 );
 genericEntityRoutes.post(
   "/",
-  authorize(Role.ADMIN),
+  authorize(Role.REFERENTE_ACADEMY),
   validate({ body: createGenericEntitySchema }),
   genericEntityController.create
 );
@@ -57,13 +57,13 @@ genericEntityRoutes.get(
 );
 genericEntityRoutes.put(
   "/:id",
-  authorize(Role.ADMIN),
+  authorize(Role.REFERENTE_ACADEMY),
   validate({ params: uuidParamSchema, body: updateGenericEntitySchema }),
   genericEntityController.update
 );
 genericEntityRoutes.delete(
   "/:id",
-  authorize(Role.ADMIN),
+  authorize(Role.REFERENTE_ACADEMY),
   validate({ params: uuidParamSchema }),
   genericEntityController.delete
 );

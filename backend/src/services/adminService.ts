@@ -8,7 +8,7 @@ import { getPaginationMeta } from "../utils/pagination";
 
 export const adminService = {
   listUsers: async (query: UserListQuery) => {
-    const result = await userRepository.list({ ...query, role: Role.USER });
+    const result = await userRepository.list({ ...query, role: Role.DIPENDENTE });
 
     return {
       data: result.data,
@@ -17,7 +17,7 @@ export const adminService = {
   },
 
   listAdmins: async (query: UserListQuery) => {
-    const result = await userRepository.list({ ...query, role: Role.ADMIN });
+    const result = await userRepository.list({ ...query, role: Role.REFERENTE_ACADEMY });
 
     return {
       data: result.data,
@@ -38,14 +38,14 @@ export const adminService = {
       lastName: input.lastName,
       email: input.email,
       passwordHash,
-      role: Role.ADMIN
+      role: Role.REFERENTE_ACADEMY
     });
   },
 
   getOverview: async () => {
     const [usersCount, adminsCount] = await Promise.all([
-      userRepository.countByRole(Role.USER),
-      userRepository.countByRole(Role.ADMIN)
+      userRepository.countByRole(Role.DIPENDENTE),
+      userRepository.countByRole(Role.REFERENTE_ACADEMY)
     ]);
 
     return { usersCount, adminsCount };

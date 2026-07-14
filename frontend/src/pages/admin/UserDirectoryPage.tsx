@@ -50,7 +50,7 @@ export const UserDirectoryPage = ({ role, title }: UserDirectoryPageProps) => {
       },
       {
         header: "Ruolo",
-        cell: (user) => <Badge tone={user.role === "ADMIN" ? "warning" : "neutral"}>{user.role}</Badge>
+        cell: (user) => <Badge tone={user.role === "REFERENTE_ACADEMY" ? "warning" : "neutral"}>{user.role}</Badge>
       },
       {
         header: "Creato il",
@@ -65,7 +65,7 @@ export const UserDirectoryPage = ({ role, title }: UserDirectoryPageProps) => {
       try {
         setIsLoading(true);
         setError(null);
-        const loader = role === "ADMIN" ? adminApi.listAdmins : adminApi.listUsers;
+        const loader = role === "REFERENTE_ACADEMY" ? adminApi.listAdmins : adminApi.listUsers;
         const result = await loader({
           page,
           limit: meta.limit,
@@ -94,7 +94,7 @@ export const UserDirectoryPage = ({ role, title }: UserDirectoryPageProps) => {
           <span className="eyebrow">Amministrazione</span>
           <h1>{title}</h1>
         </div>
-        {role === "ADMIN" ? (
+        {role === "REFERENTE_ACADEMY" ? (
           <ButtonLink to="/admin/admins/new">Nuovo amministratore</ButtonLink>
         ) : null}
       </div>

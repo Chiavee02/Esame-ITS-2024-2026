@@ -1,17 +1,22 @@
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
-import { AdminsPage } from "../pages/admin/AdminsPage";
-import { NewAdminPage } from "../pages/admin/NewAdminPage";
-import { UsersPage } from "../pages/admin/UsersPage";
-import { AdminDashboardPage } from "../pages/dashboard/AdminDashboardPage";
-import { UserDashboardPage } from "../pages/dashboard/UserDashboardPage";
-import { CreateGenericEntityPage } from "../pages/generic/CreateGenericEntityPage";
-import { EditGenericEntityPage } from "../pages/generic/EditGenericEntityPage";
-import { GenericEntityDetailPage } from "../pages/generic/GenericEntityDetailPage";
-import { GenericEntityListPage } from "../pages/generic/GenericEntityListPage";
-import { LandingPage } from "../pages/LandingPage";
+import { AcademyAssignmentDetailPage } from "../pages/academy/AcademyAssignmentDetailPage";
+import { AcademyAssignmentsPage } from "../pages/academy/AcademyAssignmentsPage";
+import { AcademyDashboardPage } from "../pages/academy/AcademyDashboardPage";
+import { AcademyStatisticsPage } from "../pages/academy/AcademyStatisticsPage";
+import { AssignmentFormPage } from "../pages/academy/AssignmentFormPage";
+import { CourseCatalogPage } from "../pages/academy/CourseCatalogPage";
+import { CourseDetailPage } from "../pages/academy/CourseDetailPage";
+import { CourseFormPage } from "../pages/academy/CourseFormPage";
+import { EmployeesPage } from "../pages/academy/EmployeesPage";
+import { NewReferentPage } from "../pages/academy/NewReferentPage";
+import { ReferentsPage } from "../pages/academy/ReferentsPage";
 import { LoginPage } from "../pages/auth/LoginPage";
 import { RegisterPage } from "../pages/auth/RegisterPage";
+import { UserDashboardPage } from "../pages/dashboard/UserDashboardPage";
+import { AssignmentDetailPage } from "../pages/employee/AssignmentDetailPage";
+import { EmployeeAssignmentsPage } from "../pages/employee/EmployeeAssignmentsPage";
+import { LandingPage } from "../pages/LandingPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { UnauthorizedPage } from "../pages/UnauthorizedPage";
 import { GuestRoute } from "./GuestRoute";
@@ -27,34 +32,46 @@ const router = createBrowserRouter([
       {
         element: <GuestRoute />,
         children: [
-          { path: "/login", element: <LoginPage role="USER" /> },
-          { path: "/admin/login", element: <LoginPage role="ADMIN" /> },
+          { path: "/login", element: <LoginPage role="DIPENDENTE" /> },
+          { path: "/academy/login", element: <LoginPage role="REFERENTE_ACADEMY" /> },
           { path: "/register", element: <RegisterPage /> }
         ]
       },
       {
         element: <ProtectedRoute />,
         children: [
-          { path: "/records", element: <GenericEntityListPage /> },
-          { path: "/records/:id", element: <GenericEntityDetailPage /> },
           {
-            element: <RoleRoute roles={["USER"]} />,
-            children: [{ path: "/dashboard", element: <UserDashboardPage /> }]
+            element: <RoleRoute roles={["DIPENDENTE"]} />,
+            children: [
+              { path: "/dashboard", element: <UserDashboardPage /> },
+              { path: "/my-courses", element: <EmployeeAssignmentsPage /> },
+              { path: "/deadlines", element: <EmployeeAssignmentsPage mode="deadlines" /> },
+              { path: "/completed", element: <EmployeeAssignmentsPage mode="completed" /> },
+              { path: "/assignments/:id", element: <AssignmentDetailPage /> }
+            ]
           },
           {
-            element: <RoleRoute roles={["ADMIN"]} />,
+            element: <RoleRoute roles={["REFERENTE_ACADEMY"]} />,
             children: [
-              { path: "/admin/dashboard", element: <AdminDashboardPage /> },
-              { path: "/admin/users", element: <UsersPage /> },
-              { path: "/admin/admins", element: <AdminsPage /> },
-              { path: "/admin/admins/new", element: <NewAdminPage /> },
-              { path: "/records/new", element: <CreateGenericEntityPage /> },
-              { path: "/records/:id/edit", element: <EditGenericEntityPage /> }
+              { path: "/academy/dashboard", element: <AcademyDashboardPage /> },
+              { path: "/academy/courses", element: <CourseCatalogPage /> },
+              { path: "/academy/courses/new", element: <CourseFormPage /> },
+              { path: "/academy/courses/:id", element: <CourseDetailPage /> },
+              { path: "/academy/courses/:id/edit", element: <CourseFormPage /> },
+              { path: "/academy/employees", element: <EmployeesPage /> },
+              { path: "/academy/assignments", element: <AcademyAssignmentsPage /> },
+              { path: "/academy/assignments/new", element: <AssignmentFormPage /> },
+              { path: "/academy/assignments/:id", element: <AcademyAssignmentDetailPage /> },
+              { path: "/academy/assignments/:id/edit", element: <AssignmentFormPage /> },
+              { path: "/academy/statistics", element: <AcademyStatisticsPage /> },
+              { path: "/academy/referents", element: <ReferentsPage /> },
+              { path: "/academy/referents/new", element: <NewReferentPage /> }
             ]
           }
         ]
       },
-      { path: "/admin", element: <Navigate to="/admin/dashboard" replace /> },
+      { path: "/admin/*", element: <Navigate to="/academy/dashboard" replace /> },
+      { path: "/records/*", element: <Navigate to="/academy/courses" replace /> },
       { path: "*", element: <NotFoundPage /> }
     ]
   }

@@ -18,7 +18,7 @@ export const authService = {
       lastName: input.lastName,
       email: input.email,
       passwordHash,
-      role: Role.USER
+      role: Role.DIPENDENTE
     });
 
     const token = signToken({

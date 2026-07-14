@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { adminApi, AdminOverview } from "../../api/adminApi";
-import { Alert, Button, ButtonLink, Card, Loader } from "../../components/ui";
+import { Alert, ButtonLink, Card, Loader } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
 import { getErrorMessage } from "../../utils/errors";
 import { getFullName } from "../../utils/format";
 
 export const AdminDashboardPage = () => {
-  const { logout, user } = useAuth();
+  const { user } = useAuth();
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -34,9 +34,6 @@ export const AdminDashboardPage = () => {
           <h1>{user ? getFullName(user.firstName, user.lastName) : "Amministratore"}</h1>
           <p>Area amministrativa del template.</p>
         </div>
-        <Button variant="secondary" onClick={logout}>
-          Logout
-        </Button>
       </div>
       {error ? <Alert variant="error" message={error} /> : null}
       {isLoading ? (

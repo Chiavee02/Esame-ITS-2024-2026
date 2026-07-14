@@ -1,22 +1,30 @@
-# ITS CRUD Template
+# Academy Aziendale
 
-Template full stack professionale per prove pratiche ITS. Il progetto e separato in due applicazioni indipendenti:
+Applicazione full stack per la gestione dei percorsi formativi interni aziendali.
 
-- `backend`: Node.js, Express, TypeScript, PostgreSQL, Prisma, JWT, bcrypt, Zod, Swagger.
-- `frontend`: React, TypeScript, Vite, React Router, Axios, React Hook Form, Zod, CSS tradizionale.
+Il progetto mantiene frontend e backend separati:
 
-Non e un monorepo: backend e frontend hanno dipendenze, configurazioni e comandi separati.
+- `backend`: Node.js, Express, TypeScript, PostgreSQL, Prisma, JWT, bcrypt, Zod, Helmet, CORS, Rate Limit, Swagger.
+- `frontend`: React, TypeScript, Vite, React Router, Axios, React Hook Form, Zod, Context API, CSS tradizionale.
 
-## Struttura
+## Ruoli
 
-```text
-project/
-  backend/
-  frontend/
-  README.md
-```
+- `DIPENDENTE`: visualizza le proprie assegnazioni, scadenze, completati e completa i corsi assegnati.
+- `REFERENTE_ACADEMY`: gestisce catalogo corsi, dipendenti, referenti, assegnazioni e statistiche.
 
-## Installazione Windows CMD
+## Funzionalita
+
+- Login separato dipendente/referente con unico endpoint `POST /api/auth/login`.
+- Registrazione pubblica solo per dipendenti.
+- Catalogo corsi con categorie, filtri, attivazione/disattivazione.
+- Assegnazioni corsi con stati `ASSIGNED`, `COMPLETED`, `EXPIRED`, `CANCELLED`.
+- Stato scaduto aggiornato lato backend quando la scadenza e passata.
+- Completamento consentito al dipendente proprietario anche dopo la scadenza, se non annullata.
+- Annullamento logico delle assegnazioni per preservare storico e statistiche.
+- Eliminazione fisica corso consentita solo se non ha assegnazioni; altrimenti va disattivato.
+- Statistiche Academy reali da database.
+
+## Installazione Locale Windows CMD
 
 Backend:
 
@@ -25,6 +33,11 @@ cd backend
 npm install
 copy .env.example .env
 notepad .env
+npm run prisma:generate
+npm run db:create
+npm run prisma:deploy
+npm run seed
+npm run dev
 ```
 
 Frontend:
@@ -34,87 +47,40 @@ cd frontend
 npm install
 copy .env.example .env
 notepad .env
+npm run dev
 ```
-
-Su Windows CMD usare `copy`, non `cp`. Su PowerShell, se `npm` e bloccato dalla policy degli script, usare `npm.cmd`.
 
 ## Variabili Ambiente
 
-Backend `backend/.env`:
+Backend:
 
 ```env
-PORT=3000
-NODE_ENV=development
-DATABASE_URL="postgresql://postgres:INSERISCI_PASSWORD_POSTGRES@localhost:5432/its_template?schema=public"
-JWT_SECRET="inserisci-una-chiave-lunga-e-casuale"
-JWT_EXPIRES_IN="1d"
+PORT=5000
+DATABASE_URL="postgresql://postgres:PASSWORD@localhost:5432/its_template?schema=public"
+JWT_SECRET="chiave-lunga-e-casuale"
 FRONTEND_URL="http://localhost:5173"
 ```
 
-Se la password PostgreSQL contiene caratteri speciali come `@`, `:`, `/`, `#` o `%`, deve essere codificata nella `DATABASE_URL`.
-
-Esempio:
-
-```text
-@ diventa %40
-```
-
-Frontend `frontend/.env`:
+Frontend:
 
 ```env
-VITE_API_URL=http://localhost:3000/api
+VITE_API_URL=http://localhost:5000/api
 ```
 
-Le password demo del seed sono lette da `backend/.env`.
+Se la password PostgreSQL contiene caratteri speciali come `@`, `:`, `/`, `#`, `%`, codificarli nella URL. Esempio: `@` diventa `%40`.
 
-## Comandi Backend
+## Credenziali di Test
 
-```bat
-cd backend
-npm run prisma:generate
-npm run db:check
-npm run db:create
-npm run prisma:deploy
-npm run seed
-npm run dev
-```
+Sono lette da `backend/.env` quando disponibili:
 
-Se non esistono ancora migrazioni:
+- Referente Academy principale: `ADMIN_EMAIL` o `SEED_ADMIN_EMAIL` / `ADMIN_PASSWORD` o `SEED_ADMIN_PASSWORD`
+- Referente Academy demo: `referente.academy@example.com` / stessa password admin demo
+- Dipendenti demo: `SEED_USER_1_EMAIL`, `SEED_USER_2_EMAIL`, `SEED_USER_3_EMAIL` / rispettive password seed
+- Altri dipendenti demo: `sara.neri@example.com`, `paolo.gallo@example.com`
 
-```bat
-npx prisma migrate dev --name init
-```
+Non usare password demo in produzione.
 
-Build:
-
-```bat
-cd backend
-npm run build
-npm run start
-```
-
-Swagger:
-
-```text
-http://localhost:3000/api/docs
-```
-
-## Comandi Frontend
-
-```bat
-cd frontend
-npm run dev
-```
-
-Build:
-
-```bat
-cd frontend
-npm run build
-npm run preview
-```
-
-## Comandi Prisma
+## Prisma
 
 ```bat
 cd backend
@@ -122,64 +88,67 @@ npm run prisma:validate
 npm run prisma:generate
 npm run db:check
 npm run db:create
-npm run prisma:migrate
 npm run prisma:deploy
-npm run prisma:studio
 npm run seed
 ```
 
-## Credenziali Demo
+Migrazione Academy creata:
 
-Sono quelle definite in `backend/.env`:
-
-- Admin: `ADMIN_EMAIL` / `ADMIN_PASSWORD`
-- Utente 1: `SEED_USER_1_EMAIL` / `SEED_USER_1_PASSWORD`
-- Utente 2: `SEED_USER_2_EMAIL` / `SEED_USER_2_PASSWORD`
-- Utente 3: `SEED_USER_3_EMAIL` / `SEED_USER_3_PASSWORD`
-
-## Procedura GitHub
-
-```bat
-git init
-git add .
-git commit -m "Create reusable ITS CRUD template"
-git branch -M main
-git remote add origin <repository-url>
-git push -u origin main
+```text
+backend/prisma/migrations/20260714100000_academy_domain/migration.sql
 ```
 
-Non committare file `.env`, password reali, `JWT_SECRET` reale o `DATABASE_URL` reale.
+La migrazione preserva gli utenti esistenti rinominando i ruoli:
 
-## Deploy Railway
+- `USER` -> `DIPENDENTE`
+- `ADMIN` -> `REFERENTE_ACADEMY`
 
-Creare due servizi Railway separati dallo stesso repository.
+## Endpoint Principali
 
-Backend:
+- Auth: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
+- Academy: `GET /api/academy/employees`, `GET/POST /api/academy/referents`
+- Categorie: `GET /api/categories`
+- Corsi: `GET/POST /api/courses`, `GET/PUT/DELETE /api/courses/:id`, `PUT /api/courses/:id/activate`, `PUT /api/courses/:id/deactivate`
+- Assegnazioni: `GET/POST /api/course-assignments`, `GET/PUT/DELETE /api/course-assignments/:id`, `PUT /api/course-assignments/:id/complete`, `PUT /api/course-assignments/:id/cancel`
+- Statistiche: `GET /api/statistics/academy`
+- Swagger: `/api/docs`
 
-1. Service root: `backend`.
-2. Aggiungere PostgreSQL su Railway.
-3. Impostare `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL`, `NODE_ENV=production`.
-4. Build command: `npm run build`.
-5. Start command: `npm run start`.
-6. Eseguire le migrazioni: `npm run prisma:deploy`.
+## Build
 
-Frontend:
+```bat
+cd backend
+npm run build
+```
 
-1. Service root: `frontend`.
-2. Impostare `VITE_API_URL` con l'URL pubblico del backend seguito da `/api`.
-3. Build command: `npm run build`.
-4. Start command: `npm run preview -- --host 0.0.0.0 --port $PORT`.
+```bat
+cd frontend
+npm run build
+```
 
-## Adattamento a Nuovi Domini
+## Railway
 
-Per una nuova consegna e sufficiente aggiungere:
+Non hardcodare URL Railway nel codice. Mantenere:
 
-- modello Prisma dedicato;
-- repository;
-- service;
-- controller;
-- route;
-- schemi Zod;
-- pagine e API frontend.
+- backend compatibile con `process.env.PORT` e ascolto `0.0.0.0`;
+- `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL` come variabili Railway;
+- frontend configurato con `VITE_API_URL`;
+- migrazioni applicabili con `npm run prisma:deploy` o comando equivalente nel deploy.
 
-La catena resta: Route -> Controller -> Service -> Repository -> Prisma.
+## Git
+
+```bat
+git add .
+git commit -m "Adapt template to Academy training management"
+git push
+```
+
+Verificare dopo deploy:
+
+- Frontend Railway
+- Backend health: `/api/health`
+- Swagger: `/api/docs`
+- Login dipendente
+- Login referente Academy
+- Catalogo corsi
+- Assegnazioni
+- Statistiche
